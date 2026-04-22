@@ -1,0 +1,42 @@
+.message-item {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.message-item.user {
+  flex-direction: row-reverse;
+}
+
+.message-avatar {
+  flex-shrink: 0;
+}
+
+.message-content {
+  max-width: 70%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--color-bg-3);
+}
+
+.message-item.user .message-content {
+  background: rgb(var(--primary-6));
+  color: #fff;
+}
+
+.message-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.6;
+}
+
+.message-time {
+  font-size: 12px;
+  color: var(--color-text-3);
+  margin-top: 8px;
+  text-align: right;
+}
+
+.message-item.user .message-time {
+  color: rgba(255, 255, 255, 0.7);
+}
