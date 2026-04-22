@@ -20,5 +20,30 @@ export default defineConfig(async () => ({
     watch: {
       ignored: ["**/src-tauri/**"],
     },
+    proxy: {
+      "/api/openai": {
+        target: "https://api.openai.com",
+        changeOrigin: true,
+        rewrite: (path: string) => path.replace(/^\/api\/openai/, ""),
+      },
+      "/api/anthropic": {
+        target: "https://api.anthropic.com",
+        changeOrigin: true,
+        rewrite: (path: string) => path.replace(/^\/api\/anthropic/, ""),
+      },
+    },
+  },
+  build: {
+    outDir: "dist",
+    sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ["react", "react-dom", "react-router-dom"],
+          arco: ["@arco-design/web-react"],
+          zustand: ["zustand"],
+        },
+      },
+    },
   },
 }));

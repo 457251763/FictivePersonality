@@ -27,6 +27,8 @@ export interface Settings {
   model: string;
   temperature: number;
   systemPrompt: string;
+  useProxy: boolean;
+  proxyUrl: string;
 }
 
 export interface ChatCompletionRequest {

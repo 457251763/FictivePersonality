@@ -1,5 +1,4 @@
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ChatMessage {
@@ -33,18 +32,6 @@ pub struct ChatCompletionResponse {
     pub choices: Vec<ChatCompletionChoice>,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
-pub struct ApiError {
-    pub error: ApiErrorDetail,
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-pub struct ApiErrorDetail {
-    pub message: String,
-    #[serde(rename = "type")]
-    pub error_type: String,
-}
-
 #[tauri::command]
 pub async fn chat_completion(
     base_url: String,
@@ -54,10 +41,6 @@ pub async fn chat_completion(
     let client = reqwest::Client::new();
     
     let url = format!("{}/chat/completions", base_url.trim_end_matches('/'));
-    
-    let mut headers = HashMap::new();
-    headers.insert("Content-Type", "application/json");
-    headers.insert("Authorization", &format!("Bearer {}", api_key));
     
     let response = client
         .post(&url)
@@ -86,10 +69,20 @@ pub async fn chat_completion(
 }
 
 #[tauri::command]
-pub async fn chat_completion_stream(
-    _base_url: String,
-    _api_key: String,
-    _request: ChatCompletionRequest,
-) -> Result<String, String> {
-    Err("Streaming not implemented yet".to_string())
+pub fn get_app_version() -> String {
+    env!("CARGO_PKG_VERSION").to_string()
+}
+
+#[tauri::command]
+pub fn get_platform_info() -> PlatformInfo {
+    PlatformInfo {
+        os: std::env::consts::OS.to_string(),
+        arch: std::env::consts::ARCH.to_string(),
+    }
+}
+
+#[derive(Debug, Serialize)]
+pub struct PlatformInfo {
+    pub os: String,
+    pub arch: String,
 }

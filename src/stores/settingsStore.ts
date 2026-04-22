@@ -15,6 +15,8 @@ const defaultSettings: Settings = {
   model: "gpt-4o-mini",
   temperature: 0.7,
   systemPrompt: "你是一个有帮助的AI助手。",
+  useProxy: false,
+  proxyUrl: "",
 };
 
 export const useSettingsStore = create<SettingsStore>()(

@@ -16,7 +16,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::chat::chat_completion,
-            commands::chat::chat_completion_stream,
+            commands::chat::get_app_version,
+            commands::chat::get_platform_info,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

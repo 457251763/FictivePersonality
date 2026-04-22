@@ -1,5 +1,8 @@
-import { Form, Input, Select, Button, Message, Divider } from "@arco-design/web-react";
+import { useState } from "react";
+import { Form, Input, Select, Button, Message, Divider, Switch } from "@arco-design/web-react";
+import { IconCheck, IconClose } from "@arco-design/web-react/icon";
 import { useSettingsStore } from "../../stores/settingsStore";
+import { chatService } from "../../services/chatService";
 import "./SettingsPage.css";
 
 const FormItem = Form.Item;
@@ -7,14 +10,47 @@ const { TextArea } = Input;
 
 function SettingsPage() {
   const { settings, updateSettings, resetSettings } = useSettingsStore();
+  const [testing, setTesting] = useState(false);
+  const [testResult, setTestResult] = useState<{ success: boolean; error?: string } | null>(null);
 
   const handleSave = () => {
     Message.success("设置已保存");
+    setTestResult(null);
   };
 
   const handleReset = () => {
     resetSettings();
     Message.success("已重置为默认设置");
+    setTestResult(null);
+  };
+
+  const handleTestConnection = async () => {
+    if (!settings.apiKey) {
+      Message.warning("请先输入 API Key");
+      return;
+    }
+
+    setTesting(true);
+    setTestResult(null);
+
+    try {
+      const result = await chatService.testConnection(
+        settings.baseUrl,
+        settings.apiKey,
+        settings.model,
+        settings.useProxy,
+        settings.proxyUrl
+      );
+      setTestResult(result);
+      
+      if (result.success) {
+        Message.success("连接测试成功！");
+      } else {
+        Message.error(`连接测试失败: ${result.error}`);
+      }
+    } finally {
+      setTesting(false);
+    }
   };
 
   return (
@@ -28,7 +64,10 @@ function SettingsPage() {
           layout="vertical"
           key={JSON.stringify(settings)}
           initialValues={settings}
-          onValuesChange={(_, values) => updateSettings(values)}
+          onValuesChange={(_, values) => {
+            updateSettings(values);
+            setTestResult(null);
+          }}
         >
           <Divider orientation="left">API 配置</Divider>
           
@@ -47,6 +86,26 @@ function SettingsPage() {
           <FormItem label="API Key" field="apiKey">
             <Input.Password placeholder="sk-..." />
           </FormItem>
+
+          <Divider orientation="left">代理配置（可选）</Divider>
+
+          <FormItem 
+            label="使用代理" 
+            field="useProxy"
+            triggerPropName="checked"
+          >
+            <Switch />
+          </FormItem>
+
+          {settings.useProxy && (
+            <FormItem 
+              label="代理 URL" 
+              field="proxyUrl"
+              extra="用于解决CORS问题，如：https://your-proxy.com/v1"
+            >
+              <Input placeholder="https://your-proxy.com/v1" />
+            </FormItem>
+          )}
 
           <Divider orientation="left">模型配置</Divider>
 
@@ -84,6 +143,15 @@ function SettingsPage() {
               </Button>
               <Button onClick={handleReset}>
                 重置默认
+              </Button>
+              <Button 
+                type="outline"
+                onClick={handleTestConnection}
+                loading={testing}
+                icon={testResult && (testResult.success ? <IconCheck /> : <IconClose />)}
+                status={testResult ? (testResult.success ? "success" : "danger") : undefined}
+              >
+                测试连接
               </Button>
             </div>
           </FormItem>

@@ -30,3 +30,10 @@ pnpm-debug.log*
 src-tauri/target/
 src-tauri/WixTools/
 src-tauri/Cargo.lock
+
+# Docker
+.docker/
+
+# Temporary files
+*.tmp
+*.temp
